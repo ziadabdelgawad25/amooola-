@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>من الروح للروح</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:italic&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink-bg: #ffcce6; --main-pink: #ff4d94; --soft-pink: #ffb3d9; --gold: #ffd700; }
+        body { margin: 0; padding: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--pink-bg), #ffe6f2); font-family: 'Cairo', sans-serif; overflow-x: hidden; }
+        
+        /* القلوب والرموز الطائرة */
+        .floating-heart { position: absolute; color: rgba(255, 77, 148, 0.4); font-size: 20px; pointer-events: none; animation: floatUp 6s linear infinite; z-index: 1; }
+        @keyframes floatUp { 0% { transform: translateY(110vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+
+        @keyframes elegantColorFlip {
+            0% { border-color: var(--main-pink); box-shadow: 0 0 15px var(--main-pink); }
+            25% { border-color: #9b59b6; box-shadow: 0 0 15px #9b59b6; }
+            50% { border-color: #fff; box-shadow: 0 0 20px #fff; }
+            75% { border-color: var(--gold); box-shadow: 0 0 15px var(--gold); }
+            100% { border-color: var(--main-pink); box-shadow: 0 0 15px var(--main-pink); }
+        }
+
+        .container { background: rgba(255, 255, 255, 0.97); padding: 35px; border-radius: 40px; text-align: center; width: 85%; max-width: 450px; position: relative; z-index: 10; border: 6px solid var(--main-pink); margin: 20px; animation: elegantColorFlip 3s infinite ease-in-out; }
+        
+        .corner-deco { position: absolute; font-size: 24px; z-index: 11; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.7; } }
+
+        .decoration { position: absolute; top: -30px; width: 100%; display: flex; justify-content: space-around; left: 0; }
+        .decoration span { display: inline-block; animation: swing 2s infinite ease-in-out; font-size: 32px; }
+        @keyframes swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+
+        .fancy-font { font-family: 'Dancing Script', cursive; color: var(--main-pink); font-size: 2.3em; }
+        .password-input, .wish-input { width: 90%; padding: 14px; border: 2px solid var(--main-pink); border-radius: 25px; text-align: center; font-size: 1.1em; outline: none; background: #fff5f9; color: var(--main-pink); font-weight: bold; }
+        .wish-input { height: 100px; border-radius: 20px; resize: none; font-family: 'Cairo', sans-serif; margin-top: 15px; width: 90%; }
+        
+        .btn { background: linear-gradient(45deg, var(--main-pink), #ff85b6); color: white; border: none; padding: 14px 30px; border-radius: 50px; font-size: 1.2em; cursor: pointer; margin-top: 20px; width: 100%; font-weight: bold; transition: 0.3s; box-shadow: 0 5px 15px rgba(255, 77, 148, 0.3); position: relative; overflow: hidden; }
+        .btn:hover { transform: scale(1.05); }
+        .btn:after { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: rgba(255,255,255,0.2); transform: rotate(45deg); transition: 0.5s; }
+        .btn:hover:after { left: 120%; }
+        
+        #message-view, #gallery-view, #final-view, #wish-view { display: none; }
+        .memory-list { max-height: 400px; overflow-y: auto; padding: 10px; scrollbar-width: thin; }
+        
+        .memory-card { background: white; border-radius: 25px; padding: 15px; margin-bottom: 30px; border: 1.5px solid var(--pink-bg); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .memory-card img, .memory-card video { width: 100%; height: 250px; object-fit: cover; border-radius: 20px; margin-bottom: 10px; display: block; }
+        
+        .memory-title { font-weight: bold; color: var(--main-pink); font-size: 1.3em; }
+        .memory-date { color: #666; font-size: 0.9em; margin-bottom: 5px; }
+        .memory-poem { font-family: 'Amiri', serif; font-style: italic; color: #d63384; font-size: 1.2em; border-top: 1px dashed var(--soft-pink); padding-top: 5px; }
+
+        /* إخفاء مشغل الموسيقى (الفيديو) تماماً */
+        #bg-video-music { position: fixed; width: 0; height: 0; opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <video id="bg-video-music" loop>
+        <source src="bg_music_video.mp4" type="video/mp4">
+    </video>
+
+    <div id="login-view" class="container">
+        <div class="corner-deco" style="top: -15px; right: -15px;">✨</div>
+        <div class="corner-deco" style="bottom: -15px; left: -15px;">💖</div>
+        <div class="decoration"><span>🎀</span><span>💖</span><span>🎀</span></div>
+        <h1 class="fancy-font">My Heart's Key</h1>
+        <input type="text" id="password" class="password-input" placeholder="اكتبي باسوورد حياتنا هنا يا ست الكل😘❤️">
+        <button class="btn" onclick="unlock()">فتح القلب 💖</button>
+        <div id="error-msg" style="color:red; margin-top:10px; font-weight:bold;"></div>
+    </div>
+
+    <div id="message-view" class="container">
+        <div class="decoration"><span>✨</span><span>🎈</span><span>✨</span></div>
+        <h1 style="color: var(--main-pink);">يا حبيبة قلبي</h1>
+        <p style="text-align: justify; line-height: 1.8; color: #d63384; font-weight: 500;">عايز أقولك إني بحبك ومقدرش إني أضايقك ربنا يخليكي ليا انتي بالنسبالي الحد اللي أقوله إني فرحان مضايق أي حاجة وديما إحنا سوا وعارف إنك مضايقة مني وبقولك حقك عليا يا روح قلبي أنتِ سبب فرحي أنتِ سبب ضحكتي أنتِ سبب كل حاجة حلوة.. بحبك</p>
+        <button class="btn" onclick="showGallery()">✨ ذكرياتنا سوا ✨</button>
+    </div>
+
+    <div id="gallery-view" class="container">
+        <div class="decoration"><span>📸</span><span>⭐</span><span>📸</span></div>
+        <h1 class="fancy-font">Our Story</h1>
+        <div class="memory-list">
+            <div class="memory-card">
+                <img src="image1.jpg">
+                <div class="memory-title">يوم ارتباطنا ❤️</div>
+                <div class="memory-date">يوم السبت: 9/12/2023</div>
+                <p class="memory-poem">"سحابة حُب ياعمري تمطر في سماء دنياك"</p>
+            </div>
+            <div class="memory-card">
+                <img src="image2.jpg">
+                <div class="memory-title">أول شات 💬</div>
+                <div class="memory-date">يوم الجمعة : 26/2/2024</div>
+                <p class="memory-poem">"يا فاتنَ العينينِ، كيف أغْوَيْتني؟"</p>
+            </div>
+            <div class="memory-card">
+                <img src="image3.jpg">
+                <div class="memory-title">أول مقابلة ☕</div>
+                <div class="memory-date">يوم الاحد : 5/5/2024</div>
+                <p class="memory-poem">"من أوّلِ عناقٍ أدركتُ أنّ للأمانِ اسمًا... اسمكِ..."</p>
+            </div>
+            <div class="memory-card">
+                <video controls playsinline><source src="video_intro.mp4" type="video/mp4"></video>
+                <p class="memory-poem">"تروح فين من اللي بيحبك.."</p>
+            </div>
+            <div class="memory-card">
+                <video controls playsinline><source src="video1.mp4" type="video/mp4"></video>
+                <p class="memory-poem">"أم العيال مراتي وحبيبتي ماتنسيش 😂❤️"</p>
+            </div>
+        </div>
+        <button class="btn" onclick="showFinal()">رسالة السنة الجديدة 🥂❤️</button>
+    </div>
+
+    <div id="final-view" class="container">
+        <div class="decoration"><span>👑</span><span>🌎</span><span>✨</span></div>
+        <h2 class="fancy-font">Happy New Year 2026😍🥰</h2>
+        <div style="background: #fffcfd; padding: 20px; border-radius: 25px; border: 1px solid var(--soft-pink); text-align: justify; line-height: 1.8; color: #444; font-size: 0.95em;">
+            أنا كل يوم بحبك عن اليوم اللي قبلله ، حبي ليكي بيزيد ف قلبي عمري ما عرفت ابطل احبك عشان أنا كل يوم بتمني من ربنا إنك تكوني ليا ، ربنا يخاليكي ليا ياروح قلبي ونفضل سوا العمر كله عشان أنا مليش غيرك حرفيا في الدنيا دي كلها ، والله انتي الدنيا و مافيها ، انتي كل حاجه ليا ،مقدرش استغنا عنك أبداف ، ومقدرش أعيش يوم وانتي مش معايا انا بحبك بجد وبتمني من قلبي أننا نفضل مع بعض ونكمل حياتنا مع بعض ومنبعدش أبدا ومنتفرقش أبدا مهما حصل ، مهما عدينا بظروف ومشاكل نفسي نفضل سوا ومع بعض مفيش حاجه تقدر تفرقنا عن بعض عشان انا مش هعرف أعيش من غيرك ، ربنا يخليكي ليا ي بنوتي وميحرمنيش منك أبدا ي ست البنات ❤️❤️✨👑🌎
+        </div>
+        <button class="btn" onclick="showWish()">أمنية ليكي ولينا 🕯️✨</button>
+    </div>
+
+    <div id="wish-view" class="container">
+        <div class="decoration"><span>🕯️</span><span>✨</span><span>🕯️</span></div>
+        <h2 class="fancy-font">Make A Wish</h2>
+        <p style="color: #d63384; font-weight: bold;">نفسك في إيه في السنة الجديدة؟ <br> اكتبي أمنيتك هنا يا روحي وهشيلها في قلبي.. ❤️</p>
+        <textarea id="wish-text" class="wish-input" placeholder="اكتبي اللي نفسك فيه هنا..."></textarea>
+        <button class="btn" onclick="saveWish()">حفظ الأمنية في قلبي 🔒💖</button>
+    </div>
+
+    <script>
+        function unlock() {
+            if (document.getElementById('password').value === "9/12/2023") {
+                // تشغيل الأغنية بمجرد فتح الباب
+                const music = document.getElementById('bg-video-music');
+                music.play().catch(e => console.log("المتصفح يحتاج تفاعل لبدء الصوت"));
+
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('message-view').style.display = 'block';
+            } else { 
+                document.getElementById('error-msg').innerText = "الباسوورد غلط يا ست البنات 😂❤️"; 
+            }
+        }
+
+        function showGallery() { 
+            document.getElementById('message-view').style.display = 'none'; 
+            document.getElementById('gallery-view').style.display = 'block'; 
+        }
+        function showFinal() { 
+            document.getElementById('gallery-view').style.display = 'none'; 
+            document.getElementById('final-view').style.display = 'block'; 
+        }
+        function showWish() { 
+            document.getElementById('final-view').style.display = 'none'; 
+            document.getElementById('wish-view').style.display = 'block'; 
+        }
+        
+        function saveWish() {
+            const wish = document.getElementById('wish-text').value;
+            if(wish) {
+                alert("وعد مني يا ملكة قلبي إني هعمل كل اللي اقدر عليه عشان أحقق لك كل اللي نفسك فيه.. بحبك للأبد ❤️");
+                location.reload();
+            } else {
+                alert("اكتبي أي حاجة ولو كلمة واحدة يا بنوتي ❤️");
+            }
+        }
+
+        function createFloatingElement() {
+            const elements = ['❤️', '💖', '✨', '🌸', '👑', '⭐'];
+            const el = document.createElement('div');
+            el.className = 'floating-heart';
+            el.innerHTML = elements[Math.floor(Math.random() * elements.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            el.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            el.style.opacity = Math.random();
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 6000);
+        }
+        setInterval(createFloatingElement, 400);
+    </script>
+</body>
+</html>s
